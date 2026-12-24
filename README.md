@@ -4,6 +4,8 @@
 
 **Live app:** https://raincheck-ruby.vercel.app (press **Try the live demo**)
 
+**Slides:** [Raincheck Presentation.pptx](Raincheck%20Presentation.pptx)
+
 Loan requests and lender decisions are simulated. Raincheck doesn't move money or connect to live bank accounts.
 
 ## What it does
