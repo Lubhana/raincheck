@@ -1,0 +1,21 @@
+{
+  "name": "raincheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Raincheck: check before you spend. A credit co-pilot with three agents and a two-key loan lock.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env server.js",
+    "test": "node --test test/app.test.js"
+  },
+  "dependencies": {
+    "minisearch": "^7.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4"
+  }
+}

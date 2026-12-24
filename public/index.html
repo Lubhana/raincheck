@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Raincheck: check before you spend</title>
+<link rel="manifest" href="/app.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#28307a">
+<meta name="description" content="Raincheck forecasts your money like the weather, checks purchases before you make them and asks someone you trust before a big loan goes through.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="out">
+<div id="land-page" hidden>
+<div class="lp"><div class="lt"><b class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4C10 4 3 11 3 20q4-4 8.500 0 4-4 8.500 0 4.500-4 8.500 0 4.500-4 8.500 0C37 11 30 4 20 4z" fill="#ffd43b"/><path d="M20 19v12a4 4 0 0 1-8 0" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg>Raincheck</b><h1>Check before you spend</h1><p class="sub">Track every account, see money storms 12 weeks ahead, and let thirteen small agents handle the boring parts.</p><button class="go xl" id="demo">Try the live demo</button><p class="sm">No sign-up needed. The demo uses sample figures.</p></div>
+<form id="auth" class="card"><div class="tabs" role="group" aria-label="Account"><button type="button" id="tUp" aria-pressed="true">Create account</button><button type="button" id="tIn" aria-pressed="false">Sign in</button></div><label id="nameL">Name<input id="a-name" maxlength="40" autocomplete="name"></label><label>Email<input id="a-email" type="email" autocomplete="email" required></label><label>Password<input id="a-pass" type="password" minlength="8" autocomplete="new-password" required></label><label id="codeL" hidden>Recovery code<input id="a-code" maxlength="40" autocomplete="off" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></label><p id="authErr" class="err" role="alert"></p><button class="go" id="authGo">Create account</button><button type="button" id="forgot" hidden>I forgot my password</button></form></div>
+<svg class="hill" viewBox="0 0 1200 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="lg"><stop offset=".45" stop-color="#a9dcff"/><stop offset=".78" stop-color="#3b4397"/></linearGradient></defs><rect width="1200" height="330" fill="url(#lg)"/><circle cx="190" cy="80" r="44" fill="#ffd43b"/><path d="M0 190C200 90 330 150 480 170S760 250 900 292S1090 290 1200 262V330H0Z" fill="#fff" opacity=".35"/><path d="M0 220C190 130 330 190 480 206S740 262 870 330H0Z" fill="#ffd43b"/><path d="M0 286H1200V330H0Z" fill="#1b2263" opacity=".93"/><g fill="#aeb6ff"><path d="M900 128a34 34 0 0 1 4-68 50 50 0 0 1 96-6 38 38 0 0 1 16 74z"/></g><path d="M958 116l-34 52h26l-12 44 44-62h-26l18-34z" fill="#ffd43b"/><g transform="translate(560 128)"><path d="M0-66C-52-66-84-32-84 8q20-18 42 0 20-18 42 0 22-18 42 0 22-18 42 0C84-32 52-66 0-66z" fill="#ff6b57"/><path d="M0-66C-24-50-42-24-42 8q20-18 42 0 22-18 42 0C42-24 24-50 0-66z" fill="#ff8f7e"/><path d="M0 4V74" stroke="#141b45" stroke-width="6" stroke-linecap="round"/><circle cx="-20" cy="34" r="13" fill="#141b45"/><path d="M-36 88V66q0-15 16-15t16 15V88z" fill="#28307a"/><path d="M-10 60L0 52" stroke="#28307a" stroke-width="9" stroke-linecap="round"/></g></svg>
+</div>
+<div id="app" hidden>
+<div class="side"><b><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4C10 4 3 11 3 20q4-4 8.500 0 4-4 8.500 0 4.500-4 8.500 0 4.500-4 8.500 0C37 11 30 4 20 4z" fill="#ffd43b"/><path d="M20 19v12a4 4 0 0 1-8 0" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/></svg>Raincheck</b>
+<nav aria-label="Screens" id="nav"></nav>
+<div class="row foot"><span id="status" role="status"></span><button id="undo">Undo</button><button id="acct" aria-haspopup="dialog">Account</button></div></div>
+<main id="main">
+
+<section id="v-forecast">
+<h1 id="headline">Your next 12 weeks</h1><p class="sub" id="advice" aria-live="polite"></p>
+<div id="start" class="hollow" hidden><h2>No forecast yet</h2><p>It needs your balance, income and regular payments. Setup takes about a minute.</p><div class="row"><button class="go" data-setup>Set up Raincheck</button><button id="useSample">Look around with sample figures</button></div></div>
+<div id="ready">
+<div id="wrap"><div id="scene"><svg id="art" aria-hidden="true"><defs><linearGradient id="sg"></linearGradient></defs><rect width="100%" height="100%" fill="url(#sg)"/><path id="back" fill="#fff" opacity=".35"/><path id="land" fill="#ffd43b"/><rect id="sea" x="0" width="100%" fill="#1b2263" opacity=".93"/><text id="zero" x="14" fill="#fff" font-size="13" font-weight="600">₹0: below this line, money runs out</text><circle id="pin" r="8" fill="#fff" stroke="#28307a" stroke-width="4"/></svg><div id="weeks"></div></div></div>
+<div class="two" style="gap:14px;margin-bottom:30px"><button class="sw" id="autoA" role="switch"><span><b>Payday autopilot</b><small id="autoNote"></small></span><i></i></button><button class="sw" id="fest" role="switch"><span><b>Festival mode</b><small id="festNote"></small></span><i></i></button></div>
+<div class="two"><div><h2 id="wkT"></h2><ul class="list" id="detail"></ul><div id="planBox"><h2 style="margin-top:28px">Planned purchases</h2><ul class="list" id="plans"></ul></div></div>
+<div><h2>Try a different month</h2>
+<label class="sl"><span>Salary <output id="o-salary"></output></span><input id="salary" type="range" min="20000" max="300000" step="1000"></label>
+<label class="sl"><span>Daily spending <output id="o-daily"></output></span><input id="daily" type="range" min="100" max="5000" step="50"></label>
+<label class="sl"><span><span id="evL"></span> <output id="o-evAmt"></output></span><input id="evAmt" type="range" min="0" max="200000" step="1000"></label>
+<details><summary>More figures</summary><div class="f"><label>Balance today (₹)<input id="balance" type="number" inputmode="numeric"></label><label>Payday (1 to 28)<input id="payday" type="number" min="1" max="28" inputmode="numeric"></label><label>Safety buffer (₹)<input id="buffer" type="number" min="0" inputmode="numeric"></label><label>Event<input id="evName" maxlength="30"></label><label>Event date<input id="evDate" type="date"></label></div></details></div></div>
+<p class="sm" style="margin-top:26px">Amounts are the lowest balance expected each week, based on the figures you enter. No bank, bureau or lender is connected.</p>
+</div>
+</section>
+
+<section id="v-today" hidden>
+<div class="sky" id="sky"><div class="skyt"><p id="hello"></p><h1 id="leftN"></h1><p id="leftT"></p></div><svg viewBox="0 0 340 230" id="skyArt" aria-hidden="true"></svg></div>
+<form id="quick" class="ask"><input id="q" maxlength="2000" autocomplete="off" aria-label="Log spending or ask anything" placeholder="Spent 250 on lunch"><button type="button" id="mic" hidden aria-label="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="go" id="qGo">Go</button></form>
+<p id="qOut" aria-live="polite"></p>
+<div class="two" style="margin-top:26px"><div><h2 id="todoT"></h2><div id="todo"></div></div><div><h2>Due soon</h2><ul class="list" id="soon"></ul><h2 style="margin-top:30px">Last 14 days</h2><div id="spark"></div><p class="sm" style="margin-top:8px">Everyday spending. Red days went over your safe daily amount.</p></div></div>
+</section>
+
+<section id="v-money" hidden>
+<h1 id="moneyT"></h1><p class="sub" id="moneyS"></p>
+<div id="accs"></div>
+<div id="trendBox"><h2 style="margin-top:32px" id="trendT"></h2><div id="trend"></div></div>
+<div id="ledger">
+<div class="two" style="margin-top:28px"><form id="tx" class="card"><h2 id="txT">Add an entry</h2><div class="tabs t3" role="group" aria-label="Type"><button type="button" data-kind="out">Spent</button><button type="button" data-kind="in">Received</button><button type="button" data-kind="move">Moved</button></div>
+<label class="bigamt">Amount (₹)<input id="tA" type="number" min="0.01" step="0.01" inputmode="decimal" required></label><div class="f"><label>What was it for?<input id="tN" maxlength="60"></label><label id="tCL">Category<select id="tC"></select></label><label><span id="tFL">Account</span><select id="tF"></select></label><label id="tToL" hidden>To<select id="tTo"></select></label><label>Date<input id="tD" type="date" required></label></div><div class="row" style="margin-top:16px"><button class="go" id="txGo">Add</button><button type="button" id="txX" hidden>Cancel</button><button type="button" id="openImp">Import from my bank</button></div></form>
+<div><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0" id="monT"></h2><div class="row"><button id="mPrev" aria-label="Previous month">‹</button><button id="mNext" aria-label="Next month">›</button></div></div><div id="cats"></div><p class="sm">Tap a category to set a monthly budget.</p></div></div>
+<h2 style="margin-top:34px">Entries</h2><div class="f" style="grid-template-columns:2fr 1fr;margin-bottom:8px"><input id="find" type="search" aria-label="Search entries" placeholder="Search"><select id="fAcc" aria-label="Filter by account"></select></div><div id="txns"></div><button id="more" hidden>Show more</button>
+<button class="sw" id="live" role="switch" style="max-width:560px;margin-top:28px"><span><b>Keep my forecast in step</b><small>Uses your real balances and average daily spending</small></span><i></i></button></div>
+</section>
+
+<section id="v-agents" hidden>
+<h1>Ask before you decide</h1><p class="sub">Ask in your own words. Plans wait for your approval, and anything logged can be undone.</p>
+<form id="askForm"><input id="ask" maxlength="2000" autocomplete="off" aria-label="Your question" placeholder="Can I buy a ₹60,000 phone?"><button class="go" id="askGo">Ask</button></form>
+<div class="chips" id="chips"></div>
+<div id="answers" aria-live="polite"></div>
+<h2 style="margin-top:34px">Your team</h2><div id="team"></div>
+</section>
+
+<section id="v-route" hidden>
+<h1 id="eta"></h1><p class="sub" id="etaText" aria-live="polite"></p>
+<div id="roadBox"><svg id="road" viewBox="0 0 1000 340" role="img"><rect width="1000" height="340" fill="var(--sky)"/><circle cx="130" cy="72" r="36" fill="#ffd43b"/><path d="M0 170Q170 70 340 150T700 120T1000 150V340H0Z" fill="#fff" opacity=".3"/><path d="M0 215Q220 140 460 205T1000 180V340H0Z" fill="#5b8def"/><path d="M0 268Q300 215 560 255T1000 236V340H0Z" fill="#3a4bb0"/>
+<path id="oldWay" fill="none" stroke="#141b45" stroke-width="22" stroke-dasharray="24 16"/><path id="way" fill="none" stroke="#141b45" stroke-width="32" stroke-linejoin="round" stroke-linecap="round"/><path id="done" fill="none" stroke="#ffd43b" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/><path id="lane" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="16 14"/>
+<g id="stopSign"><path d="M-17 0V-30M17 0V-30" stroke="#141b45" stroke-width="5" stroke-linecap="round"/><rect x="-34" y="-46" width="68" height="22" rx="5" fill="#fff"/><path d="M-30-24L-18-46H-4L-16-24ZM0-24L12-46H26L14-24Z" fill="#ff6b57"/></g>
+<g id="house" transform="translate(905 178)"><path d="M-46 18L0-26L46 18Z" fill="#ff6b57"/><path d="M-34 16H34V70H-34Z" fill="#fff"/><path d="M0 16H34V70H0Z" fill="#d6e4ff"/><path d="M-9 38H11V70H-9Z" fill="#28307a"/></g><g id="finish" transform="translate(890 248)"><path d="M0 0V-96" stroke="#141b45" stroke-width="6" stroke-linecap="round"/><path d="M3-94H58L44-76L58-58H3Z" fill="#ff6b57"/></g>
+<g id="car"><path d="M-30 0V-14Q-28-19-18-20L-10-34H12L22-20Q31-19 31-12V0Z" fill="#ff6b57"/><path d="M-11-21L-6-30H1V-21ZM5-21V-30H10L16-21Z" fill="#eaf6ff"/><g fill="#141b45" stroke="#fff" stroke-width="3"><circle cx="-16" cy="1" r="7"/><circle cx="17" cy="1" r="7"/></g></g></svg><b id="when"></b><span id="why"></span></div>
+<div id="ends"><span><b id="gotAmt"></b>saved</span><span><b id="goalAmt"></b>needed</span></div>
+<div class="card" id="mon"><h2 id="monH" aria-live="polite"></h2><p id="monP"></p>
+<div class="row"><button class="go" id="payEmi">Yes, I saved it</button><button id="missEmi">No, I missed it</button><button class="go" id="catchUp"></button><button id="chgEmi">Change answer</button></div></div>
+<div class="two" id="routeTwo">
+<div><h2>Change your plan</h2><p class="sm">The date at the top changes as you type.</p>
+<div class="f" id="planF"><label>Saving for<input id="goal" maxlength="40"></label><label><span id="tL"></span><input id="target" type="number" min="0" inputmode="numeric"></label><label>Save each month (₹)<input id="emi" type="number" min="0" inputmode="numeric"></label><label>I want it within (months)<input id="months" type="number" min="1" inputmode="numeric"></label><label>Saved earlier (₹)<input id="saved" type="number" min="0" inputmode="numeric"></label></div>
+<p id="kept"></p><button id="clearHist">Clear monthly savings</button></div>
+<div id="loanList"><h2 id="readyH"></h2><ul id="stops"></ul></div>
+</div>
+</section>
+
+<section id="v-score" hidden>
+<h1 id="hsT"></h1><p class="sub" id="hsS"></p>
+<div class="band9" id="range"></div>
+<div id="noScore" class="hollow" hidden><h2>I need a little more to go on</h2><p>Add your card or loan below and answer three quick questions. Until then, any score would be a guess.</p></div>
+<div class="bow"><svg id="bow" viewBox="0 0 400 226" role="img" aria-label="Rainbow with one band for each credit habit"></svg><ul id="bands"></ul></div>
+<p class="sm">A Raincheck habit score to show what matters. It isn't your CIBIL score, and only the bureaus can give you that.</p>
+<div class="two" style="margin-top:28px"><div><div id="whatIf"><h2>What if?</h2>
+<label class="sl"><span>Card usage <output id="o-wUse"></output></span><input id="wUse" type="range" min="0" max="100"></label>
+<label class="sl"><span>Missed payments, last year <output id="o-wMiss"></output></span><input id="wMiss" type="range" min="0" max="4"></label>
+<label class="sl"><span>New applications, 6 months <output id="o-wAsk"></output></span><input id="wAsk" type="range" min="0" max="6"></label>
+<label class="sl"><span>Years of history <output id="o-wAge"></output></span><input id="wAge" type="range" min="0" max="10"></label>
+<button id="wReset" style="margin-bottom:28px">Back to my real habits</button></div><h2>My real habits</h2><div class="f"><label>Missed payments, last year<input id="missed" type="number" min="0" max="12" inputmode="numeric"></label><label>New applications, 6 months<input id="asks" type="number" min="0" max="12" inputmode="numeric"></label><label>My real CIBIL score, if I know it<input id="score" type="number" min="300" max="900" inputmode="numeric" placeholder="From my report"></label><label>Years of credit history<input id="age" type="number" min="0" max="40" inputmode="numeric"></label></div></div>
+<div id="payPlan"><h2>Which card should I pay first?</h2><div id="payNone"><p id="payNoneT"></p><button class="go" id="payNoneB"></button></div><div id="payTool"><label class="sl"><span>I can pay <output id="o-cash"></output></span><input id="cash" type="range" min="0" step="500"></label><div class="row" style="margin-bottom:14px"><button id="to30">Reach 30%</button><button id="to10">Reach 10%</button></div><div id="cardBars"></div><p id="cashNote" aria-live="polite"></p><button class="go" id="planPay">Plan this payment</button></div></div></div>
+<h2 style="margin-top:36px">Cards and loans</h2><div class="debt h" aria-hidden="true"><span>Name</span><span>Card limit (₹)</span><span>You owe (₹)</span><span>Interest % a year</span><span>Monthly minimum (₹)</span><span></span></div><div id="debts"></div><div class="row"><button id="addCard">Add a card</button><button id="addLoan">Add a loan</button></div>
+<div id="clearAll"><h2 style="margin-top:36px">Two ways to clear it all</h2><label class="sl" style="max-width:520px"><span>I can pay each month <output id="o-pay"></output></span><input id="pay" type="range" min="0" step="500"></label><div id="race" aria-live="polite"></div></div>
+<details style="margin-top:24px"><summary>Draft a credit report dispute</summary><div class="f" style="margin:10px 0 14px"><label>Bureau<select id="dB"><option>TransUnion CIBIL</option><option>Experian</option><option>Equifax</option><option>CRIF High Mark</option></select></label><label>What is wrong?<select id="dE"><option value="This account does not belong to me. I did not apply for it or authorise it.">An account isn't mine</option><option value="The outstanding balance shown is incorrect.">Wrong balance</option><option value="A payment is marked late, but I paid it on time.">Wrong late mark</option><option value="This account is closed and fully paid, but it is shown as open.">Closed account shown open</option></select></label><label>Lender<input id="dL" maxlength="50"></label></div><label>Your letter<textarea id="dT" rows="11"></textarea></label><button id="dCopy" style="margin-top:12px">Copy letter</button><p class="sm" style="margin-top:12px">Attach proof and send it through the bureau's own dispute page. Dispute only what is really wrong: accurate entries can't be removed.</p></details>
+</section>
+
+<section id="v-loans" hidden>
+<h1 id="lT"></h1><p class="sub" id="lS"></p>
+<div class="odds"><svg id="dial" viewBox="0 0 320 190" role="img"></svg><div><ul id="lWhy"></ul><h2 id="upT" style="margin-top:18px">Raise your odds</h2><div id="lUp"></div></div></div>
+<div class="tabs t5" id="lK" role="group" aria-label="Loan type"></div>
+<div class="two"><div><label class="sl"><span>Loan amount <output id="o-lA"></output></span><input id="lA" type="range"></label><label class="sl"><span>Repay over <output id="o-lM"></output></span><input id="lM" type="range"></label></div><div><label>Interest rate, % a year<input id="lR" type="number" min="0" max="60" step="0.1" inputmode="decimal"></label><p class="sm" style="margin-top:8px">An example rate. Change it to the one you were quoted.</p><label class="tick"><input id="lC" type="checkbox"> Apply with an earning family member</label></div></div>
+<div class="row" style="margin:14px 0 8px"><button class="go" id="lGo">Prepare my application</button></div>
+<div id="apps"></div>
+<h2 style="margin-top:38px">Credit that fits you</h2><p>Types of credit, not brands. Raincheck earns nothing from these.</p><div id="fits"></div>
+<p class="sm" style="margin-top:26px" id="lN"></p>
+</section>
+
+<section id="v-payday" hidden>
+<h1 id="payH"></h1><p class="sub" id="payText" aria-live="polite"></p>
+<div id="split"></div>
+<div class="row" style="justify-content:space-between;margin:30px 0 12px"><h2 style="margin:0" id="calT"></h2><div class="row"><button id="cPrev" aria-label="Previous month">‹</button><button id="cNext" aria-label="Next month">›</button></div></div><div id="cal"></div><p class="sm" style="margin:10px 0 28px" id="calN">Tap a due to mark it paid.</p>
+<button class="sw" id="autoB" role="switch" style="max-width:460px;margin-bottom:32px"><span><b>Payday autopilot</b><small>Sets dues aside first, then trims spending</small></span><i></i></button>
+<h2>Your dues</h2><div class="due h" aria-hidden="true"><span>Name</span><span>Amount (₹)</span><span>Day</span><span>Repeats</span><span></span></div><div id="dues"></div><button id="addDue">Add a due</button>
+</section>
+
+
+
+<section id="v-circle" hidden>
+<h1 id="streak"></h1><p class="sub">Your circle sees paid or not paid. Never amounts, and nobody is liable for anyone else.</p>
+<div class="ringbox"><div id="ring"><div id="mid"><b id="midN"></b><span>month streak</span></div><div id="people"></div></div></div>
+<div class="row" id="circleActs"></div><p id="circleMsg" aria-live="polite" style="margin-top:12px"></p>
+<form id="joinForm" class="row" style="margin-top:16px"><input id="code" aria-label="Circle code" placeholder="Circle code" maxlength="20" style="max-width:210px"><button id="joinGo">Join a circle</button></form>
+<p class="sm" style="margin-top:14px" id="circleNote"></p>
+</section>
+
+<section id="v-two-keys" hidden>
+<h1 id="gH"></h1><p class="sub" id="gText"></p>
+<div id="flow"><div class="gc" id="g1"></div><div class="gc" id="phone" aria-live="polite"></div><div class="gc" id="g3" aria-live="polite"></div></div>
+<div class="row" id="tryRow"><button class="go" id="fraud">Try it: pretend to be a thief</button></div>
+<details style="margin:10px 0 34px"><summary>Or ask for a loan yourself</summary><div class="f" style="max-width:620px;align-items:end;margin-top:8px"><label>Lender<input id="lender" maxlength="40"></label><label>Amount (₹)<input id="loan" type="number" min="1" inputmode="numeric"></label><button id="askLoan">Ask for this loan</button></div></details>
+<div class="two"><div><h2>Who should be asked?</h2><p class="sm">Pick someone you'd trust with your house keys, such as a parent, partner or close friend.</p><form id="gForm"><div class="f" style="margin-bottom:14px"><label>Their name<input id="gName" maxlength="24" required></label><label>Loans above (₹)<input id="gLimit" type="number" min="0" inputmode="numeric" required></label></div><div class="row"><button class="go" id="gInvite">Connect their phone</button><button type="button" id="gSave">Save</button><button type="button" id="gOff">Remove them</button></div></form><div id="invite" class="card" hidden></div></div><div><h2>Past loan requests</h2><ul class="list" id="log"></ul></div></div>
+<p class="sm" style="margin-top:26px">These requests are practice. Raincheck can't see or stop real loans yet. That would need lenders to check with it first.</p>
+</section>
+<p class="sm" style="margin-top:20px">Estimates, not financial advice. Practice EMIs and circles don't change a bureau score directly. Your figures are stored in your private account. Raincheck never asks for a card number, PIN or OTP.</p>
+</main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT">Your account</h2><p id="who"></p><div class="stack"><button id="exp">Download my data</button><button id="toSample">Load sample figures</button><details id="pwBox"><summary>Password and recovery</summary><form id="pwF" class="stack"><label>Current password<input id="pwOld" type="password" autocomplete="current-password" required></label><label>New password<input id="pwNew" type="password" minlength="8" autocomplete="new-password"></label><button>Change password</button><button type="button" id="newCode">Get a new recovery code</button><p class="err" id="pwErr" role="alert"></p></form></details><button id="logout">Sign out</button><button id="del" class="warn">Delete account and data</button><button id="closeDlg" class="go">Close</button></div></dialog>
+<dialog id="codeD" aria-labelledby="codeT"><h2 id="codeT">Save your recovery code</h2><p>It's the only way back in if you forget your password. You won't see it again.</p><p class="code" id="codeV"></p><div class="stack"><button id="codeC">Copy code</button><button class="go" id="codeOk">I've saved it</button></div></dialog>
+<dialog id="setD" class="wide" aria-labelledby="setT"><form id="setF"><div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div data-step><h2 id="setT">What do you have right now?</h2><p>Rough figures are fine. You can correct them at any time.</p><div class="f"><label>Bank balance (₹)<input id="z-bank" type="number" step="0.01" inputmode="decimal" required></label><label>Cash (₹)<input id="z-cash" type="number" min="0" inputmode="numeric" placeholder="Optional"></label><label>UPI wallet (₹)<input id="z-wallet" type="number" min="0" inputmode="numeric" placeholder="Optional"></label><label>Savings (₹)<input id="z-savings" type="number" min="0" inputmode="numeric" placeholder="Optional"></label></div></div>
+<div data-step hidden><h2>What comes in?</h2><p>If your income changes, use a low month.</p><div class="f"><label>Monthly income (₹)<input id="z-salary" type="number" min="0" inputmode="numeric" required></label><label>It arrives on day<input id="z-payday" type="number" min="1" max="28" value="1" inputmode="numeric" required></label></div><label class="sl" style="margin-top:18px"><span>Food, travel and other daily spending <output id="z-dO"></output></span><input id="z-daily" type="range" min="50" max="3000" step="50" value="500"></label></div>
+<div data-step hidden><h2>What goes out every month?</h2><p>Leave out anything you don't pay.</p><div id="z-dues"></div></div>
+<div data-step hidden><h2>Cards and your next goal</h2><div class="f"><label>Credit card limit (₹)<input id="z-lim" type="number" min="0" inputmode="numeric" placeholder="Optional"></label><label>You owe on it (₹)<input id="z-owe" type="number" min="0" inputmode="numeric" placeholder="Optional"></label><label>I'm saving for<input id="z-goal" maxlength="40" value="Emergency fund"></label><label>Amount I need (₹)<input id="z-target" type="number" min="0" value="100000" inputmode="numeric"></label></div><p style="margin-top:16px" id="z-sum"></p></div>
+<div class="row" style="margin-top:22px;justify-content:space-between"><button type="button" id="z-back">Not now</button><button class="go" id="z-next">Next</button></div></form></dialog>
+<dialog id="payD" aria-labelledby="payT"><h2 id="payT"></h2><p id="payA"></p><form id="payF" class="stack"><button type="button" class="sw" id="payAuto" role="switch"><span><b>My bank pays this automatically</b><small>I'll record it on the day, and warn you if money is short</small></span><i></i></button><label>Their UPI ID, for paying from your phone<input id="payU" maxlength="90" autocomplete="off" placeholder="landlord@upi"></label><button>Save</button><div id="payQ"></div><button type="button" id="payDone">I've paid this month</button><button type="button" class="go" data-close>Close</button></form><p class="sm" style="margin-top:14px">Raincheck can't move money. Your UPI app opens with the details filled in, and you approve it there. Set up the automatic payment itself in your bank or UPI app.</p></dialog>
+<dialog id="moreD" aria-label="More screens"><div class="stack" id="moreL"></div></dialog>
+<dialog id="accD" aria-labelledby="accT"><form id="accF"><h2 id="accT">Add an account</h2><div class="stack"><label>Name<input id="acN" maxlength="30" required placeholder="Salary account"></label><label id="acKL">Type<select id="acK"></select></label><label><span id="acBL">Balance now (₹)</span><input id="acB" type="number" step="0.01" inputmode="decimal" required></label><label id="acLL" hidden>Card limit (₹)<input id="acL" type="number" min="0" inputmode="numeric"></label><p class="sm">Never enter your account number, card number or PIN. Raincheck doesn't need them.</p><button class="go">Save</button><button type="button" class="warn" id="acDel">Delete this account and its entries</button><button type="button" data-close>Cancel</button></div></form></dialog>
+<dialog id="impD" class="wide" aria-labelledby="impT"><h2 id="impT">Import from my bank</h2><div class="stack"><label>Into which account?<select id="iA"></select></label><label>Paste bank messages, one on each line<textarea id="iS" rows="5" placeholder="Rs.250.00 debited from A/c XX1234 on 23-12-26 to VPA chaipoint@ybl"></textarea></label><label>Or choose a statement (CSV)<input id="iF" type="file" accept=".csv,.txt,text/csv"></label><p id="iM" aria-live="polite"></p><div id="iP"></div><p class="sm">Your messages and file are read on this device. Only the entries you import are saved.</p><button class="go" id="iGo" disabled>Import</button><button type="button" data-close>Cancel</button></div></dialog>
+<div id="toast" role="status"></div>
+<script src="/vendor/qrcode.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
